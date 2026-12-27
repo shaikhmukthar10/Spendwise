@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spendwise</title>
+<meta name="claude:search" content="Spendwise is a monthly personal finance tracker. Add expenses, set income, budget and savings goals, see a spending chart, search history and back up data. Green mobile-first expense manager, similar to a budgeting app.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f3b38">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--ink:#14302a;--mute:#5f7a72;--line:#d5e3de;--pri:#0a7c5f;--soft:#e8f2ee;--bad:#c0392b;--badbg:#fdeceb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#17262b;--ink:#e6f2ee;--mute:#92aaa2;--line:#2a403a;--pri:#1fa37f;--soft:#1d332d;--bad:#ff8a7a;--badbg:#3a2220}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#17262b;--ink:#e6f2ee;--mute:#92aaa2;--line:#2a403a;--pri:#1fa37f;--soft:#1d332d;--bad:#ff8a7a;--badbg:#3a2220}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;padding-bottom:90px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:14px;border:1px solid var(--line)}
+h2{margin:0 0 14px;font-size:22px}label{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+input,select,textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:70px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;background:var(--pri);color:#fff;cursor:pointer}
+button.ghost{background:var(--soft);color:var(--ink)}button.del{background:var(--badbg);color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.sec{display:none}.sec.on{display:block}
+.item{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item b{font-size:17px}.meta{color:var(--mute);font-size:13px;margin-top:3px}
+.amt{text-align:right}.amt div{margin-top:8px;display:flex;gap:6px;justify-content:flex-end}.amt button{padding:8px 12px;font-size:13px}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.cat{display:flex;justify-content:space-between;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--soft);border-radius:18px;padding:16px}.stat span{color:var(--mute);font-size:13px}.stat b{display:block;font-size:22px;margin-top:8px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;min-height:20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700;padding:6px}nav a span{display:block;font-size:20px}nav a.on{color:var(--pri)}
+#toasts{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:50;pointer-events:none}
+.toast{background:var(--pri);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:in .25s}
+.toast.err{background:var(--bad);color:#fff}@keyframes in{from{transform:translateY(-12px);opacity:0}}
+.empty{color:var(--mute);padding:10px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px}.top h1{margin:0;font-size:26px}
+.tr{display:flex;gap:8px;align-items:center}.cur{width:auto;padding:10px 12px;border-radius:999px;background:var(--soft);font-weight:700}
+.mode{background:var(--soft);color:var(--ink);font-size:20px;line-height:1;padding:10px 14px;border-radius:999px;border:1px solid var(--line)}
+:root{--bg:#eef2f1;--card:#fff;--ink:#0d1f1a;--mute:#66807a;--line:#dde7e4;--pri:#0b5d48;--soft:#e9f1ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08110e;--card:#101c18;--ink:#e8f4ef;--mute:#8fa9a1;--line:#1f322b;--pri:#2fbf94;--soft:#172823}}
+:root[data-theme="dark"]{--bg:#08110e;--card:#101c18;--ink:#e8f4ef;--mute:#8fa9a1;--line:#1f322b;--pri:#2fbf94;--soft:#172823}
+body{padding-bottom:120px;-webkit-font-smoothing:antialiased}
+.top h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;letter-spacing:-.02em}
+.card{border-radius:26px;padding:22px;box-shadow:0 14px 32px -20px rgba(8,40,30,.35)}
+h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+input,select,textarea{border-radius:16px;background:var(--bg);border:1px solid transparent;padding:14px 16px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+button{border-radius:16px;background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 65%,#000));box-shadow:0 10px 20px -10px var(--pri);transition:transform .15s}
+button:active{transform:scale(.97)}button.ghost,button.del,.mode{box-shadow:none}
+.stat{border-radius:20px;background:var(--bg)}.stat b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px}
+.amt>b{font-family:Fraunces,Georgia,serif;font-weight:600}
+.bar{height:8px}.note{border-radius:16px}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:26px 24px;margin-bottom:14px;color:#eafaf4;background:radial-gradient(120% 90% at 100% 0%,#1f8a6c 0%,transparent 55%),linear-gradient(160deg,#0f3b38,#06251d);box-shadow:0 26px 44px -26px rgba(6,37,29,.8)}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 56px rgba(255,255,255,.03)}
+.hero small{opacity:.72;font-size:13px}
+.hero .big{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:600;letter-spacing:-.03em;margin:6px 0 18px;line-height:1.1}
+.chips{display:flex;gap:10px;position:relative;z-index:1}.chip{flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px}.chip b{display:block;font-size:16px;margin-top:2px}
+.hb{height:6px;border-radius:6px;background:rgba(255,255,255,.16);margin:18px 0 8px;overflow:hidden;position:relative;z-index:1}.hb i{display:block;height:100%;background:linear-gradient(90deg,#ecd08a,#b8923f);border-radius:6px}
+nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;border:1px solid var(--line);border-radius:28px;padding:8px;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px -14px rgba(0,0,0,.4)}
+nav a{border-radius:20px;padding:9px 4px;font-size:11px;transition:background .2s,color .2s}
+nav a svg{width:22px;height:22px;display:block;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{background:var(--soft);color:var(--pri)}
+.toast{border-radius:999px;background:#0f3b38;color:#fff;border:1px solid rgba(255,255,255,.18);padding:12px 22px}.toast.err{background:#8e2a20}
+.sec.on{animation:in .3s}
+.top{flex-wrap:wrap;gap:10px}.tr{flex-wrap:wrap}.cur{padding:8px 10px;font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.catb{background:var(--bg);color:var(--ink);box-shadow:none;border:2px solid transparent;padding:10px 2px;font-size:11px;line-height:1.25;border-radius:16px}
+.catb span{display:block;font-size:28px;margin-bottom:4px}.catb.on{border-color:var(--pri);background:var(--soft)}
+.spk{position:absolute;top:16px;inset-inline-end:16px;z-index:2;background:rgba(255,255,255,.14);box-shadow:none;border-radius:999px;padding:10px 13px;font-size:18px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+#lock input{text-align:center;font-size:28px;letter-spacing:12px;max-width:220px;margin:10px auto}
+html[dir=rtl] .amt{text-align:left}
+</style>
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+<main>
+<div class="top"><h1>Spendwise</h1><div class="tr"><select id="lang" class="cur" aria-label="Language"></select><select id="cur" class="cur" aria-label="Choose currency"></select><button id="mode" class="mode" aria-label="Switch between light and dark theme">🌙</button></div></div>
+<section class="sec on" id="home">
+ <div class="hero" id="hero"></div>
+ <div class="card"><h2>Update monthly income</h2><div class="row"><input id="income" type="number" inputmode="decimal" placeholder="Income"><button id="saveIncome">Save income</button></div></div>
+ <div class="card"><h2 id="formTitle">Add an expense</h2>
+  <label for="name">Expense name</label><input id="name" placeholder="Example: Groceries"><button type="button" id="mic" class="ghost" style="margin-top:8px">🎤 <span>Speak expense</span></button>
+  <label for="amount"><span>Amount</span> (<span class="cs"></span>)</label><input id="amount" type="number" inputmode="decimal" placeholder="Enter amount">
+  <label for="cat">Category</label><div class="cats" id="catGrid"></div><select id="cat" style="display:none"></select>
+  <label for="date">Date</label><input id="date" type="date">
+  <label for="pay">Payment method</label><select id="pay"><option>Cash</option><option>UPI</option><option>Card</option><option>Net banking</option></select>
+  <label for="notes">Note (optional)</label><textarea id="notes" placeholder="Add a short note"></textarea>
+  <div class="row" style="margin-top:16px"><button id="addBtn">Add expense</button><button id="cancelEdit" class="ghost" style="display:none">Cancel edit</button></div></div>
+</section>
+
+<section class="sec" id="history">
+ <div class="card"><h2>Expense history</h2>
+  <input id="q" placeholder="Search expenses…">
+  <div class="row" style="margin-top:10px"><select id="fcat"></select><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="high">Highest amount</option><option value="low">Lowest amount</option></select></div>
+  <div id="list" style="margin-top:8px"></div></div>
+</section>
+
+<section class="sec" id="reports">
+ <div class="card"><h2>Monthly financial report</h2><div class="grid" id="stats"></div></div>
+ <div class="card"><h2>Expense chart</h2><p class="meta" style="margin:-8px 0 12px">Your spending at a glance.</p><div id="chart" style="max-width:280px;margin:0 auto"></div><div class="legend" id="legend"></div></div>
+ <div class="card"><h2>Spending by category</h2><div id="bars"></div></div>
+ <div class="card"><h2>Savings goal</h2><label for="goal"><span>Savings target</span> (<span class="cs"></span>)</label><input id="goal" type="number" inputmode="decimal"><label for="saved"><span>Current savings</span> (<span class="cs"></span>)</label><input id="saved" type="number" inputmode="decimal"><div style="margin-top:14px"><button id="saveGoal">Update savings</button></div><div class="bar" style="margin-top:14px"><i id="goalBar" style="width:0"></i></div><div class="note" id="goalNote"></div></div>
+ <div class="card"><h2>Monthly budget planner</h2><label for="budget"><span>Monthly spending limit</span> (<span class="cs"></span>)</label><input id="budget" type="number" inputmode="decimal"><div style="margin-top:14px"><button id="saveBudget">Save budget</button></div><div class="bar" style="margin-top:14px"><i id="budBar" style="width:0"></i></div><div class="note" id="budNote"></div></div>
+ <div class="card"><h2>Financial insights</h2><div class="note" id="insights"></div></div>
+</section>
+
+<section class="sec" id="tools">
+ <div class="card"><h2>Data tools</h2><p class="meta" style="margin:-8px 0 14px">Manage, download and protect your financial records.</p>
+  <div class="row" style="margin-bottom:10px"><button id="exCsv">⬇ <span>Download CSV</span></button><button id="exJson" class="ghost">⬇ <span>Download backup</span></button></div>
+  <label for="file">Restore from a backup file</label><input id="file" type="file" accept=".json,application/json">
+  <p class="meta">Keep backup files private. They may contain personal financial information.</p>
+  <div style="margin-top:14px"><button id="clearAll" class="del">Delete all data</button></div></div>
+<div class="card"><h2>Share summary</h2><button id="share">📤 <span>Share summary</span></button></div>
+ <div class="card"><h2>PIN lock</h2><input id="pinSet" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><div class="row" style="margin-top:10px"><button id="pinOn">Set PIN</button><button id="pinOff" class="ghost">Remove PIN</button></div></div>
+</section>
+</main>
+<div id="lock"><div><div style="font-size:46px">🔒</div><h2>Enter PIN</h2><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><div class="note" id="pinMsg"></div></div></div>
+<nav id="nav"><a href="#home" data-s="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#history" data-s="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a><a href="#reports" data-s="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a><a href="#tools" data-s="tools"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Tools</a></nav>
+
+<script>
+const CATS={Groceries:["🛒","#0a7c5f"],Transport:["🚗","#3b82c4"],Electricity:["💡","#e0a526"],Education:["📘","#8b5cf6"],Healthcare:["🏥","#e24d6b"],Food:["🍽️","#f08a3c"],Shopping:["🛍️","#14a9b8"],Other:["📦","#7a8b86"]};
+const $=id=>document.getElementById(id);
+const CODES=["INR","USD","EUR","GBP","JPY","AED","AUD","CAD","SGD","CNY"];
+const curCode=()=>S.cur||"INR";
+const fmt=n=>{const c=curCode();try{return new Intl.NumberFormat(c==="INR"?"en-IN":"en-US",{style:"currency",currency:c,maximumFractionDigits:2,minimumFractionDigits:0}).format(Number(n||0))}catch(e){return c+" "+n}};
+const sym=c=>{try{return new Intl.NumberFormat("en",{style:"currency",currency:c||curCode()}).formatToParts(0).find(p=>p.type==="currency").value}catch(e){return c}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="finora-v1";
+let S={income:0,budget:0,goal:0,saved:0,expenses:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let editId=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(msg,err){const t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=msg;$("toasts").appendChild(t);setTimeout(()=>t.remove(),2600)}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const monthKey=()=>today().slice(0,7);
+
+/* navigation */
+function go(){const h=(location.hash||"#home").slice(1);const s=["home","history","reports","tools"].includes(h)?h:"home";
+ document.querySelectorAll(".sec").forEach(e=>e.classList.toggle("on",e.id===s));
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.s===s));window.scrollTo(0,0);render()}
+window.addEventListener("hashchange",go);
+
+/* selects */
+const opts=Object.keys(CATS).map(c=>`<option value="${c}">${CATS[c][0]} ${c}</option>`).join("");
+$("cat").innerHTML=opts;$("fcat").innerHTML='<option value="">All categories</option>'+opts;$("date").value=today();
+
+/* expenses */
+function resetForm(){editId=null;["name","amount","notes"].forEach(i=>$(i).value="");$("date").value=today();$("formTitle").textContent="Add an expense";$("addBtn").textContent="Add expense";$("cancelEdit").style.display="none"}
+$("addBtn").onclick=()=>{
+ const name=$("name").value.trim(),amount=parseFloat($("amount").value);
+ if(!name)return toast("Enter an expense name",1);
+ if(!(amount>0))return toast("Enter an amount greater than 0",1);
+ const e={id:editId||Date.now(),name,amount,cat:$("cat").value,date:$("date").value||today(),pay:$("pay").value,notes:$("notes").value.trim()};
+ if(editId){S.expenses=S.expenses.map(x=>x.id===editId?e:x);toast("Expense updated")}
+ else{S.expenses.push(e);toast("Expense added")}
+ save();resetForm();render()};
+$("cancelEdit").onclick=()=>{resetForm();toast("Edit cancelled")};
+let pendingDel=null;
+$("list").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const id=+b.dataset.id;
+ if(b.dataset.a==="edit"){const e=S.expenses.find(x=>x.id===id);editId=id;$("name").value=e.name;$("amount").value=e.amount;$("cat").value=e.cat;$("date").value=e.date;$("pay").value=e.pay;$("notes").value=e.notes||"";
+  $("formTitle").textContent="Edit expense";$("addBtn").textContent="Save changes";$("cancelEdit").style.display="";location.hash="#home";toast("Editing “"+e.name+"”")}
+ if(b.dataset.a==="del"){if(pendingDel===id){S.expenses=S.expenses.filter(x=>x.id!==id);pendingDel=null;save();render();toast("Expense deleted")}else{pendingDel=id;render();toast("Tap Confirm to delete")}}};
+["q","fcat","sort"].forEach(i=>$(i).oninput=render);
+
+/* settings */
+const num=id=>{const v=parseFloat($(id).value);return v>=0?v:null};
+$("saveIncome").onclick=()=>{const v=num("income");if(v===null)return toast("Enter a valid income",1);S.income=v;save();render();toast("Income saved")};
+$("saveBudget").onclick=()=>{const v=num("budget");if(v===null)return toast("Enter a valid budget",1);S.budget=v;save();render();toast("Budget saved")};
+$("saveGoal").onclick=()=>{const g=num("goal"),s=num("saved");if(g===null||s===null)return toast("Enter valid savings numbers",1);S.goal=g;S.saved=s;save();render();toast("Savings updated")};
+
+/* render */
+function totals(){const m=S.expenses.filter(e=>e.date.slice(0,7)===monthKey());const by={};m.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
+ const all={};S.expenses.forEach(e=>all[e.cat]=(all[e.cat]||0)+e.amount);return{by:all,total:S.expenses.reduce((a,e)=>a+e.amount,0),month:m.reduce((a,e)=>a+e.amount,0)}}
+function stats(t){const bal=S.income-t.total,pct=S.income?(t.total/S.income*100).toFixed(1):"0.0";
+ return `<div class="stat"><span>Income</span><b>${fmt(S.income)}</b></div><div class="stat"><span>Expenses</span><b>${fmt(t.total)}</b></div><div class="stat"><span>Balance</span><b>${fmt(bal)}</b></div><div class="stat"><span>Income spent</span><b>${pct}%</b></div>`}
+function donut(by,total){
+ const ents=Object.entries(by).filter(e=>e[1]>0);if(!ents.length)return {svg:'<p class="empty">Add an expense to see your chart.</p>',leg:""};
+ const R=80,C=2*Math.PI*R;let off=0,seg="";
+ ents.forEach(([c,v])=>{const len=v/total*C;seg+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${CATS[c][1]}" stroke-width="32" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=len});
+ const svg=`<svg viewBox="0 0 200 200" width="100%" role="img" aria-label="Spending by category">${seg}<text x="100" y="96" text-anchor="middle" font-size="12" fill="var(--mute)">Total</text><text x="100" y="118" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${fmt(total)}</text></svg>`;
+ const leg=ents.map(([c,v])=>`<span><i style="background:${CATS[c][1]}"></i>${c} ${(v/total*100).toFixed(0)}%</span>`).join("");return{svg,leg}}
+function render(){
+ const t=totals();$("cur").value=curCode();document.querySelectorAll(".cs").forEach(e=>e.textContent=sym());$("income").value=S.income||"";$("budget").value=S.budget||"";$("goal").value=S.goal||"";$("saved").value=S.saved||"";
+ {const bal=S.income-t.total,bp=S.budget?Math.min(100,t.month/S.budget*100):(S.income?Math.min(100,t.total/S.income*100):0);$("hero").innerHTML=`<small>Available balance</small><div class="big">${fmt(bal)}</div><div class="chips"><div class="chip"><small>Income</small><b>${fmt(S.income)}</b></div><div class="chip"><small>Spent</small><b>${fmt(t.total)}</b></div></div><div class="hb"><i style="width:${bp}%"></i></div><small>${S.budget?bp.toFixed(0)+"% of monthly budget used":"Set a monthly budget in Reports to track it"}</small>`}$("stats").innerHTML=stats(t);
+ /* history */
+ const q=$("q").value.toLowerCase(),fc=$("fcat").value,so=$("sort").value;
+ let l=S.expenses.filter(e=>(!fc||e.cat===fc)&&(!q||(e.name+e.cat+e.notes+e.pay).toLowerCase().includes(q)));
+ l.sort((a,b)=>so==="old"?a.date.localeCompare(b.date)||a.id-b.id:so==="high"?b.amount-a.amount:so==="low"?a.amount-b.amount:b.date.localeCompare(a.date)||b.id-a.id);
+ $("list").innerHTML=l.length?l.map(e=>`<div class="item"><div><b>${esc(e.name)}</b><div class="meta">${CATS[e.cat][0]} ${e.cat} · ${e.date} · ${esc(e.pay)}${e.notes?"<br>"+esc(e.notes):""}</div></div><div class="amt"><b>${fmt(e.amount)}</b><div><button data-a="edit" data-id="${e.id}">Edit</button><button class="del" data-a="del" data-id="${e.id}">${pendingDel===e.id?"Confirm":"Delete"}</button></div></div></div>`).join(""):'<p class="empty">No expenses found. Add one from Home.</p>';
+ /* bars + chart */
+ const ents=Object.entries(t.by).sort((a,b)=>b[1]-a[1]),mx=ents.length?ents[0][1]:1;
+ $("bars").innerHTML=ents.length?ents.map(([c,v])=>`<div class="cat"><span>${CATS[c][0]} ${c}</span><span>${fmt(v)}</span></div><div class="bar"><i style="width:${Math.max(2,v/mx*100)}%;background:${CATS[c][1]}"></i></div>`).join(""):'<p class="empty">No spending yet.</p>';
+ const d=donut(t.by,t.total);$("chart").innerHTML=d.svg;$("legend").innerHTML=d.leg;
+ /* goal */
+ const gp=S.goal?Math.min(100,S.saved/S.goal*100):0;$("goalBar").style.width=gp+"%";
+ $("goalNote").textContent=S.goal?(S.saved>=S.goal?"Goal reached. Well done!":`You are ${gp.toFixed(0)}% of the way. ${fmt(S.goal-S.saved)} left to save.`):"Set a savings target to track progress.";
+ /* budget */
+ const bp=S.budget?t.month/S.budget*100:0;$("budBar").style.width=Math.min(100,bp)+"%";$("budBar").style.background=bp>100?"var(--bad)":"var(--pri)";
+ $("budNote").textContent=S.budget?(bp>100?`Over budget by ${fmt(t.month-S.budget)} this month.`:`${fmt(t.month)} spent this month. ${fmt(S.budget-t.month)} left (${bp.toFixed(0)}% used).`):"Set a monthly limit to track your budget.";
+ /* insights */
+ const ins=[];if(ents.length)ins.push(`Your biggest category is ${ents[0][0]} at ${fmt(ents[0][1])}.`);
+ if(S.income&&t.total)ins.push(`You have spent ${(t.total/S.income*100).toFixed(1)}% of your income.`);
+ if(S.expenses.length)ins.push(`Average expense: ${fmt(t.total/S.expenses.length)} across ${S.expenses.length} entries.`);
+ $("insights").innerHTML=ins.length?ins.join("<br>"):"Add expenses to see insights."}
+
+/* tools */
+function csv(){const h="Name,Amount,Category,Date,Payment,Note";return [h].concat(S.expenses.map(e=>[e.name,e.amount,e.cat,e.date,e.pay,e.notes||""].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))).join("\n")}
+function dl(name,type,text){const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("File downloaded")}
+$("exCsv").onclick=()=>dl("spendwise-expenses-"+today()+".csv","text/csv;charset=utf-8","\ufeff"+csv());
+$("exJson").onclick=()=>dl("spendwise-backup-"+today()+".json","application/json",JSON.stringify(S));
+function restore(txt){try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.expenses))throw 0;S=Object.assign({income:0,budget:0,goal:0,saved:0,expenses:[]},d);save();render();toast("Backup restored")}catch(e){toast("That backup could not be read",1)}}
+$("file").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+let clr=false;$("clearAll").onclick=()=>{if(!clr){clr=true;$("clearAll").textContent="Tap again to confirm";setTimeout(()=>{clr=false;$("clearAll").textContent="Delete all data"},3000);return}
+ S={income:0,budget:0,goal:0,saved:0,expenses:[]};save();clr=false;$("clearAll").textContent="Delete all data";render();toast("All data deleted")};
+/* theme */
+const mq=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==="dark":!!(mq&&mq.matches)}
+function paintMode(){$("mode").textContent=isDark()?"☀️":"🌙"}
+try{const t=localStorage.getItem("finora-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+$("mode").onclick=()=>{const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("finora-theme",n)}catch(e){}paintMode();toast(n==="dark"?"Night mode on":"Day mode on")};
+$("cur").innerHTML=CODES.map(c=>`<option value="${c}">${c} (${sym(c)})</option>`).join("");
+$("cur").onchange=()=>{S.cur=$("cur").value;save();render();toast("Currency set to "+S.cur)};
+paintMode();
+go();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+<script>
+(()=>{
+const LANGS={en:"English",hi:"हिन्दी",te:"తెలుగు",ta:"தமிழ்",ar:"العربية",es:"Español",fr:"Français"};
+const ORDER=["hi","te","ta","ar","es","fr"],D={};
+const TBL=`Home|होम|హోమ్|முகப்பு|الرئيسية|Inicio|Accueil
+History|इतिहास|చరిత్ర|வரலாறு|السجل|Historial|Historique
+Reports|रिपोर्ट|నివేదికలు|அறிக்கைகள்|التقارير|Informes|Rapports
+Tools|टूल्स|సాధనాలు|கருவிகள்|الأدوات|Herramientas|Outils
+Update monthly income|मासिक आय बदलें|నెలవారీ ఆదాయం మార్చండి|மாத வருமானத்தை மாற்றுங்கள்|تحديث الدخل الشهري|Actualizar ingreso mensual|Mettre à jour le revenu mensuel
+Income|आय|ఆదాయం|வருமானம்|الدخل|Ingresos|Revenu
+Save income|आय सहेजें|ఆదాయం సేవ్|வருமானம் சேமி|حفظ الدخل|Guardar ingreso|Enregistrer
+Spent|खर्च|ఖర్చు|செலவு|المصروف|Gastado|Dépensé
+Available balance|उपलब्ध शेष|అందుబాటులో బ్యాలెన్స్|கையிருப்பு|الرصيد المتاح|Saldo disponible|Solde disponible
+Add an expense|खर्च जोड़ें|ఖర్చు జోడించండి|செலவைச் சேர்க்கவும்|إضافة مصروف|Añadir gasto|Ajouter une dépense
+Expense name|खर्च का नाम|ఖర్చు పేరు|செலவின் பெயர்|اسم المصروف|Nombre del gasto|Nom de la dépense
+Example: Groceries|जैसे: किराना|ఉదా: కిరాణా|எ.கா: மளிகை|مثال: بقالة|Ej.: Comestibles|Ex. : Courses
+Amount|राशि|మొత్తం|தொகை|المبلغ|Importe|Montant
+Enter amount|राशि डालें|మొత్తం నమోదు చేయండి|தொகையை உள்ளிடவும்|أدخل المبلغ|Introduce el importe|Saisir le montant
+Category|श्रेणी|వర్గం|வகை|الفئة|Categoría|Catégorie
+Date|तारीख|తేదీ|தேதி|التاريخ|Fecha|Date
+Payment method|भुगतान का तरीका|చెల్లింపు విధానం|கட்டண முறை|طريقة الدفع|Método de pago|Mode de paiement
+Note (optional)|नोट (वैकल्पिक)|గమనిక (ఐచ్ఛికం)|குறிப்பு (விருப்பம்)|ملاحظة (اختياري)|Nota (opcional)|Note (facultatif)
+Add a short note|छोटा नोट लिखें|చిన్న గమనిక రాయండి|சிறு குறிப்பு எழுதுங்கள்|أضف ملاحظة قصيرة|Añade una nota breve|Ajouter une courte note
+Add expense|खर्च जोड़ें|ఖర్చు జోడించు|செலவு சேர்|إضافة المصروف|Añadir gasto|Ajouter
+Save changes|बदलाव सहेजें|మార్పులు సేవ్|மாற்றங்களைச் சேமி|حفظ التغييرات|Guardar cambios|Enregistrer
+Cancel edit|रद्द करें|రద్దు|ரத்து|إلغاء|Cancelar|Annuler
+Edit expense|खर्च बदलें|ఖర్చు మార్చండి|செலவை திருத்து|تعديل المصروف|Editar gasto|Modifier la dépense
+Cash|नकद|నగదు|பணம்|نقدًا|Efectivo|Espèces
+Card|कार्ड|కార్డ్|கார்டு|بطاقة|Tarjeta|Carte
+Net banking|नेट बैंकिंग|నెట్ బ్యాంకింగ్|நெட் பேங்கிங்|الخدمات المصرفية|Banca en línea|Banque en ligne
+Groceries|किराना|కిరాణా|மளிகை|بقالة|Comestibles|Courses
+Transport|यात्रा|రవాణా|போக்குவரத்து|مواصلات|Transporte|Transport
+Electricity|बिजली|విద్యుత్|மின்சாரம்|كهرباء|Electricidad|Électricité
+Education|शिक्षा|విద్య|கல்வி|تعليم|Educación|Éducation
+Healthcare|स्वास्थ्य|ఆరోగ్యం|மருத்துவம்|صحة|Salud|Santé
+Food|खाना|ఆహారం|உணவு|طعام|Comida|Repas
+Shopping|खरीदारी|షాపింగ్|ஷாப்பிங்|تسوق|Compras|Achats
+Other|अन्य|ఇతర|மற்றவை|أخرى|Otros|Autres
+Expense history|खर्च का इतिहास|ఖర్చుల చరిత్ర|செலவு வரலாறு|سجل المصروفات|Historial de gastos|Historique des dépenses
+Search expenses…|खर्च खोजें…|ఖర్చులు వెతకండి…|செலவுகளைத் தேடு…|ابحث في المصروفات…|Buscar gastos…|Rechercher…
+All categories|सभी श्रेणियां|అన్ని వర్గాలు|அனைத்து வகைகள்|كل الفئات|Todas las categorías|Toutes les catégories
+Newest first|नया पहले|కొత్తవి ముందు|புதியது முதலில்|الأحدث أولاً|Más recientes|Plus récents
+Oldest first|पुराना पहले|పాతవి ముందు|பழையது முதலில்|الأقدم أولاً|Más antiguos|Plus anciens
+Highest amount|ज्यादा राशि|ఎక్కువ మొత్తం|அதிக தொகை|الأعلى مبلغًا|Mayor importe|Montant élevé
+Lowest amount|कम राशि|తక్కువ మొత్తం|குறைந்த தொகை|الأقل مبلغًا|Menor importe|Montant faible
+Edit|बदलें|మార్చు|திருத்து|تعديل|Editar|Modifier
+Delete|हटाएं|తొలగించు|நீக்கு|حذف|Eliminar|Supprimer
+Confirm|पक्का करें|నిర్ధారించు|உறுதி|تأكيد|Confirmar|Confirmer
+No expenses found. Add one from Home.|कोई खर्च नहीं मिला। होम से जोड़ें।|ఖర్చులు లేవు. హోమ్ నుండి జోడించండి.|செலவுகள் இல்லை. முகப்பில் சேர்க்கவும்.|لا توجد مصروفات. أضف من الرئيسية.|Sin gastos. Añade uno desde Inicio.|Aucune dépense. Ajoutez-en depuis Accueil.
+Monthly financial report|मासिक रिपोर्ट|నెలవారీ నివేదిక|மாதாந்திர அறிக்கை|التقرير الشهري|Informe mensual|Rapport mensuel
+Expenses|खर्चे|ఖర్చులు|செலவுகள்|المصروفات|Gastos|Dépenses
+Balance|शेष|బ్యాలెన్స్|இருப்பு|الرصيد|Saldo|Solde
+Income spent|आय खर्च|ఖర్చైన ఆదాయం|செலவான வருமானம்|الدخل المصروف|Ingreso gastado|Revenu dépensé
+Expense chart|खर्च चार्ट|ఖర్చుల చార్ట్|செலவு விளக்கப்படம்|مخطط المصروفات|Gráfico de gastos|Graphique des dépenses
+Your spending at a glance.|आपके खर्च एक नज़र में।|మీ ఖర్చులు ఒక చూపులో.|உங்கள் செலவுகள் ஒரே பார்வையில்.|نظرة سريعة على إنفاقك.|Tus gastos de un vistazo.|Vos dépenses en un coup d’œil.
+Add an expense to see your chart.|चार्ट देखने के लिए खर्च जोड़ें|చార్ట్ చూడడానికి ఖర్చు జోడించండి|விளக்கப்படம் காண செலவு சேர்க்கவும்|أضف مصروفًا لرؤية المخطط|Añade un gasto para ver el gráfico|Ajoutez une dépense pour voir le graphique
+Spending by category|श्रेणी अनुसार खर्च|వర్గం వారీ ఖర్చు|வகை வாரியான செலவு|الإنفاق حسب الفئة|Gasto por categoría|Dépenses par catégorie
+No spending yet.|अभी कोई खर्च नहीं।|ఇంకా ఖర్చు లేదు.|இன்னும் செலவு இல்லை.|لا إنفاق بعد.|Aún no hay gastos.|Aucune dépense.
+Savings goal|बचत लक्ष्य|పొదుపు లక్ష్యం|சேமிப்பு இலக்கு|هدف الادخار|Meta de ahorro|Objectif d’épargne
+Savings target|बचत का लक्ष्य|పొదుపు లక్ష్యం మొత్తం|சேமிப்பு இலக்கு தொகை|هدف الادخار|Objetivo de ahorro|Objectif
+Current savings|अभी की बचत|ప్రస్తుత పొదుపు|தற்போதைய சேமிப்பு|المدخرات الحالية|Ahorros actuales|Épargne actuelle
+Update savings|बचत अपडेट करें|పొదుపు నవీకరించు|சேமிப்பைப் புதுப்பி|تحديث المدخرات|Actualizar ahorros|Mettre à jour
+Monthly budget planner|मासिक बजट|నెలవారీ బడ్జెట్|மாதாந்திர பட்ஜெட்|ميزانية الشهر|Presupuesto mensual|Budget mensuel
+Monthly spending limit|मासिक खर्च सीमा|నెలవారీ ఖర్చు పరిమితి|மாத செலவு வரம்பு|حد الإنفاق الشهري|Límite mensual|Limite mensuelle
+Save budget|बजट सहेजें|బడ్జెట్ సేవ్|பட்ஜெட் சேமி|حفظ الميزانية|Guardar presupuesto|Enregistrer
+Financial insights|वित्तीय सुझाव|ఆర్థిక అంతర్దృష్టులు|நிதி நுண்ணறிவு|رؤى مالية|Resumen financiero|Analyses
+Data tools|डेटा टूल्स|డేటా సాధనాలు|தரவு கருவிகள்|أدوات البيانات|Datos|Outils de données
+Create backup|बैकअप बनाएं|బ్యాకప్ చేయండి|காப்புப்பிரதி எடு|إنشاء نسخة احتياطية|Crear copia|Créer une sauvegarde
+Restore backup|बैकअप वापस लाएं|బ్యాకప్ పునరుద్ధరించు|மீட்டெடு|استعادة النسخة|Restaurar copia|Restaurer
+Delete all data|सारा डेटा हटाएं|మొత్తం డేటా తొలగించు|அனைத்து தரவையும் நீக்கு|حذف كل البيانات|Borrar todos los datos|Tout supprimer
+Speak expense|बोलकर खर्च जोड़ें|మాట్లాడి ఖర్చు జోడించండి|பேசி செலவு சேர்|قل المصروف|Dictar gasto|Dicter une dépense
+Share summary|सारांश शेयर करें|సారాంశం షేర్ చేయండి|சுருக்கத்தைப் பகிர்|مشاركة الملخص|Compartir resumen|Partager le résumé
+PIN lock|पिन लॉक|పిన్ లాక్|பின் பூட்டு|قفل PIN|Bloqueo PIN|Verrou PIN
+Set PIN|पिन सेट करें|పిన్ సెట్|பின் அமை|تعيين PIN|Crear PIN|Définir
+Remove PIN|पिन हटाएं|పిన్ తీసివేయి|பின் நீக்கு|إزالة PIN|Quitar PIN|Retirer
+Enter PIN|पिन डालें|పిన్ నమోదు|பின் உள்ளிடு|أدخل PIN|Introduce PIN|Entrez le PIN
+budget used|बजट उपयोग हुआ|బడ్జెట్ వాడారు|பட்ஜெட் பயன்பாடு|من الميزانية|del presupuesto|du budget
+Set a monthly budget in Reports to track it|बजट ट्रैक करने के लिए रिपोर्ट में सेट करें|ట్రాక్ చేయడానికి నివేదికల్లో బడ్జెట్ పెట్టండి|கண்காணிக்க அறிக்கைகளில் பட்ஜெட் அமைக்கவும்|حدد ميزانية شهرية في التقارير|Fija un presupuesto en Informes|Définissez un budget dans Rapports
+Goal reached!|लक्ष्य पूरा!|లక్ష్యం చేరుకున్నారు!|இலக்கை அடைந்தீர்கள்!|تم تحقيق الهدف!|¡Meta lograda!|Objectif atteint !
+left to save|बचाना बाकी|ఇంకా పొదుపు చేయాలి|இன்னும் சேமிக்க|متبقي للادخار|por ahorrar|restant à épargner
+Set a savings target to track progress.|प्रगति देखने के लिए बचत लक्ष्य डालें।|పురోగతి చూడడానికి లక్ష్యం పెట్టండి.|முன்னேற்றம் காண இலக்கை அமைக்கவும்.|حدد هدف ادخار لتتبع التقدم.|Fija una meta para ver tu avance.|Fixez un objectif pour suivre vos progrès.
+Over budget by|बजट से ज्यादा|బడ్జెట్ మించింది|பட்ஜெட்டை மீறியது|تجاوزت الميزانية بـ|Excedido en|Dépassement de
+spent this month|इस महीने खर्च|ఈ నెల ఖర్చు|இந்த மாதம் செலவு|أُنفق هذا الشهر|gastado este mes|dépensé ce mois
+left|बाकी|మిగిలింది|மீதம்|متبقي|restante|restant
+Set a monthly limit to track your budget.|बजट देखने के लिए सीमा तय करें।|బడ్జెట్ చూడడానికి పరిమితి పెట్టండి.|பட்ஜெட்டைக் காண வரம்பை அமைக்கவும்.|حدد حدًا شهريًا لتتبع ميزانيتك.|Fija un límite mensual.|Fixez une limite mensuelle.
+Biggest category|सबसे बड़ी श्रेणी|అతిపెద్ద వర్గం|பெரிய வகை|أكبر فئة|Mayor categoría|Plus grande catégorie
+Average expense|औसत खर्च|సగటు ఖర్చు|சராசரி செலவு|متوسط المصروف|Gasto medio|Dépense moyenne
+Expense added|खर्च जुड़ गया|ఖర్చు జోడించబడింది|செலவு சேர்க்கப்பட்டது|تمت إضافة المصروف|Gasto añadido|Dépense ajoutée
+Expense updated|खर्च बदल गया|ఖర్చు నవీకరించబడింది|செலவு புதுப்பிக்கப்பட்டது|تم تحديث المصروف|Gasto actualizado|Dépense modifiée
+Expense deleted|खर्च हट गया|ఖర్చు తొలగించబడింది|செலவு நீக்கப்பட்டது|تم حذف المصروف|Gasto eliminado|Dépense supprimée
+Income saved|आय सहेजी गई|ఆదాయం సేవ్ అయింది|வருமானம் சேமிக்கப்பட்டது|تم حفظ الدخل|Ingreso guardado|Revenu enregistré
+Budget saved|बजट सहेजा गया|బడ్జెట్ సేవ్ అయింది|பட்ஜெட் சேமிக்கப்பட்டது|تم حفظ الميزانية|Presupuesto guardado|Budget enregistré
+Savings updated|बचत अपडेट हुई|పొదుపు నవీకరించబడింది|சேமிப்பு புதுப்பிக்கப்பட்டது|تم تحديث المدخرات|Ahorros actualizados|Épargne mise à jour
+Enter an expense name|खर्च का नाम लिखें|ఖర్చు పేరు రాయండి|செலவின் பெயரை எழுதுங்கள்|أدخل اسم المصروف|Escribe el nombre|Saisissez un nom
+Enter an amount greater than 0|0 से ज्यादा राशि डालें|0 కంటే ఎక్కువ మొత్తం ఇవ్వండి|0-ஐ விட அதிக தொகை|أدخل مبلغًا أكبر من 0|Importe mayor que 0|Montant supérieur à 0
+Tap Confirm to delete|हटाने के लिए पक्का करें दबाएं|తొలగించడానికి నిర్ధారించు నొక్కండి|நீக்க உறுதி தட்டவும்|اضغط تأكيد للحذف|Pulsa Confirmar para eliminar|Appuyez sur Confirmer
+Check and tap Add expense|जांचें और खर्च जोड़ें दबाएं|చూసి ఖర్చు జోడించు నొక్కండి|சரிபார்த்து சேர் தட்டவும்|راجع ثم اضغط إضافة|Revisa y pulsa Añadir|Vérifiez puis ajoutez
+Voice input is not supported here|यहां आवाज़ इनपुट नहीं चलता|ఇక్కడ వాయిస్ పనిచేయదు|இங்கே குரல் வேலை செய்யாது|الإدخال الصوتي غير مدعوم|Voz no compatible|Voix non prise en charge
+Listening…|सुन रहा हूं…|వింటున్నాను…|கேட்கிறேன்…|أستمع…|Escuchando…|J’écoute…
+Wrong PIN|गलत पिन|తప్పు పిన్|தவறான பின்|PIN خاطئ|PIN incorrecto|PIN incorrect
+PIN set|पिन सेट हो गया|పిన్ సెట్ అయింది|பின் அமைக்கப்பட்டது|تم تعيين PIN|PIN creado|PIN défini
+PIN removed|पिन हट गया|పిన్ తీసివేయబడింది|பின் நீக்கப்பட்டது|تمت إزالة PIN|PIN eliminado|PIN retiré
+Enter 4 digits|4 अंक डालें|4 అంకెలు ఇవ్వండి|4 இலக்கங்கள் உள்ளிடவும்|أدخل 4 أرقام|Introduce 4 dígitos|Saisissez 4 chiffres
+Download CSV|CSV डाउनलोड करें|CSV డౌన్‌లోడ్ చేయండి|CSV பதிவிறக்கு|تنزيل CSV|Descargar CSV|Télécharger CSV
+Download backup|बैकअप डाउनलोड करें|బ్యాకప్ డౌన్‌లోడ్|காப்புப்பிரதி பதிவிறக்கு|تنزيل النسخة الاحتياطية|Descargar copia|Télécharger la sauvegarde
+Restore from a backup file|बैकअप फ़ाइल से वापस लाएं|బ్యాకప్ ఫైల్ నుండి పునరుద్ధరించండి|காப்புப்பிரதி கோப்பிலிருந்து மீட்டெடு|استعادة من ملف نسخة احتياطية|Restaurar desde un archivo|Restaurer depuis un fichier
+File downloaded|फ़ाइल डाउनलोड हो गई|ఫైల్ డౌన్‌లోడ్ అయింది|கோப்பு பதிவிறக்கப்பட்டது|تم تنزيل الملف|Archivo descargado|Fichier téléchargé
+That backup could not be read|बैकअप फ़ाइल पढ़ नहीं सकी|బ్యాకప్ చదవలేకపోయాం|காப்புப்பிரதியைப் படிக்க முடியவில்லை|تعذرت قراءة النسخة|No se pudo leer la copia|Sauvegarde illisible
+Backup restored|बैकअप वापस आ गया|బ్యాకప్ పునరుద్ధరించబడింది|காப்புப்பிரதி மீட்கப்பட்டது|تمت استعادة النسخة|Copia restaurada|Sauvegarde restaurée`;
+TBL.split("\n").forEach(l=>{const p=l.split("|");D[p[0]]={};ORDER.forEach((c,i)=>D[p[0]][c]=p[i+1])});
+let lang="";try{lang=localStorage.getItem("spendwise-lang")||""}catch(e){}
+if(!LANGS[lang]){const n=(navigator.language||"en").slice(0,2);lang=LANGS[n]?n:"en"}
+const tr=s=>(lang!=="en"&&D[s]&&D[s][lang])||s;
+const VL={en:"en-IN",hi:"hi-IN",te:"te-IN",ta:"ta-IN",ar:"ar-SA",es:"es-ES",fr:"fr-FR"};
+const roots=()=>[document.querySelector("main"),$("nav"),$("lock")];
+function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.__l!==undefined&&n.nodeValue!==n.__l)n.__o=n.nodeValue;if(n.__o===undefined)n.__o=n.nodeValue;
+  const s=n.__o.trim();if(!s)continue;const t=lang==="en"?s:tr(s),v=n.__o.replace(s,()=>t);if(n.nodeValue!==v)n.nodeValue=v;n.__l=n.nodeValue}
+ root.querySelectorAll("[placeholder]").forEach(e=>{if(e.__p===undefined)e.__p=e.placeholder;e.placeholder=lang==="en"?e.__p:tr(e.__p)})}
+const translateAll=()=>roots().forEach(walk);
+const mo=new MutationObserver(()=>{mo.disconnect();translateAll();watch()});
+const watch=()=>mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+function cats(){$("catGrid").innerHTML=Object.keys(CATS).map(c=>`<button type="button" class="catb${$("cat").value===c?" on":""}" data-c="${c}"><span>${CATS[c][0]}</span>${tr(c)}</button>`).join("")}
+$("catGrid").onclick=e=>{const b=e.target.closest(".catb");if(b){$("cat").value=b.dataset.c;cats()}};
+function localize(){
+ const t=totals();
+ const hero=$("hero");if(hero&&!hero.querySelector("#spk"))hero.insertAdjacentHTML("afterbegin",'<button id="spk" class="spk" aria-label="Read aloud">🔊</button>');
+ const hs=hero.querySelector("small:last-child");if(hs&&S.budget)hs.innerHTML=Math.min(100,t.month/S.budget*100).toFixed(0)+"% <span>budget used</span>";
+ if(lang!=="en"){
+  const gp=S.goal?Math.min(100,S.saved/S.goal*100):0;
+  $("goalNote").textContent=S.goal?(S.saved>=S.goal?tr("Goal reached!"):gp.toFixed(0)+"% · "+fmt(S.goal-S.saved)+" "+tr("left to save")):tr("Set a savings target to track progress.");
+  const bp=S.budget?t.month/S.budget*100:0;
+  $("budNote").textContent=S.budget?(bp>100?tr("Over budget by")+" "+fmt(t.month-S.budget):fmt(t.month)+" "+tr("spent this month")+" · "+fmt(S.budget-t.month)+" "+tr("left")):tr("Set a monthly limit to track your budget.");
+  const ents=Object.entries(t.by).sort((a,b)=>b[1]-a[1]),ins=[];
+  if(ents.length)ins.push(tr("Biggest category")+": "+tr(ents[0][0])+" "+fmt(ents[0][1]));
+  if(S.income&&t.total)ins.push(tr("Income spent")+": "+(t.total/S.income*100).toFixed(1)+"%");
+  if(S.expenses.length)ins.push(tr("Average expense")+": "+fmt(t.total/S.expenses.length));
+  $("insights").innerHTML=ins.length?ins.join("<br>"):tr("No spending yet.");
+  $("list").querySelectorAll(".meta").forEach(m=>{let h=m.innerHTML;Object.keys(CATS).forEach(c=>h=h.replace(" "+c+" ·"," "+tr(c)+" ·"));["Cash","UPI","Card","Net banking"].forEach(c=>h=h.replace("· "+c,"· "+tr(c)));m.innerHTML=h})}
+ cats()}
+const _r=render;render=function(){mo.disconnect();_r();localize();translateAll();watch()};
+const _t=toast;toast=(m,e)=>_t(tr(m),e);
+function speak(){if(!("speechSynthesis" in window))return toast("Voice input is not supported here",1);const t=totals();
+ const u=new SpeechSynthesisUtterance(tr("Available balance")+": "+fmt(S.income-t.total)+". "+tr("Spent")+": "+fmt(t.total));u.lang=VL[lang];speechSynthesis.cancel();speechSynthesis.speak(u)}
+document.addEventListener("click",e=>{if(e.target.closest("#spk"))speak()});
+$("mic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast("Voice input is not supported here",1);
+ const r=new R();r.lang=VL[lang];r.onresult=e=>{const x=e.results[0][0].transcript,m=x.match(/\d+([.,]\d+)?/);if(m)$("amount").value=m[0].replace(",",".");$("name").value=x.replace(m?m[0]:"","").replace(/[₹$€£]/g,"").trim()||x;toast("Check and tap Add expense")};
+ r.onerror=()=>toast("Voice input is not supported here",1);toast("Listening…");r.start()};
+$("share").onclick=async()=>{const t=totals(),x="Spendwise · "+monthKey()+"\n"+tr("Income")+": "+fmt(S.income)+"\n"+tr("Spent")+": "+fmt(t.total)+"\n"+tr("Balance")+": "+fmt(S.income-t.total);
+ try{if(navigator.share)await navigator.share({text:x});else window.open("https://wa.me/?text="+encodeURIComponent(x),"_blank")}catch(e){}};
+const PK="spendwise-pin",getPin=()=>{try{return localStorage.getItem(PK)}catch(e){return null}};
+$("pinIn").oninput=()=>{const v=$("pinIn").value;if(v.length===4){if(v===getPin()){$("lock").style.display="none";$("pinMsg").textContent=""}else{$("pinMsg").textContent=tr("Wrong PIN");$("pinIn").value=""}}};
+$("pinOn").onclick=()=>{const v=$("pinSet").value;if(!/^\d{4}$/.test(v))return toast("Enter 4 digits",1);try{localStorage.setItem(PK,v)}catch(e){}$("pinSet").value="";toast("PIN set")};
+$("pinOff").onclick=()=>{try{localStorage.removeItem(PK)}catch(e){}toast("PIN removed")};
+$("lang").innerHTML=Object.keys(LANGS).map(c=>`<option value="${c}">${LANGS[c]}</option>`).join("");$("lang").value=lang;
+const apply=()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"};
+$("lang").onchange=()=>{lang=$("lang").value;try{localStorage.setItem("spendwise-lang",lang)}catch(e){}apply();render()};
+apply();if(getPin())$("lock").style.display="flex";render();
+})();
+</script>
+</body>
+</html>
